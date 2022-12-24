@@ -16,8 +16,30 @@ The Extend version is constructed by using the following properties:
 | $\displaystyle \overrightarrow{u} = (-\overrightarrow{d}_y, \overrightarrow{d}_x)$ | the directional part of the edge|
 | $\displaystyle X(x) = x \cdot (1, 0)$ | the x-axis |
 | $\displaystyle E(t) = S + t \cdot \overrightarrow{u}$ | the edge |
-| $\displaystyle X(x) = E(t) \Rightarrow$ | finding $x$ |
-| $\displaystyle x = S_x + \frac{\overrightarrow{d}_yS_y}{\overrightarrow{d}_x} $ | the x intersection with the lower pixel boundary |
-| $\displaystyle w = 1-x$ | the width of the triangle intersection |
+| $\displaystyle X(x) = E(t) \Rightarrow$ | finding $x_1$ |
+| $\displaystyle x_1 = S_x + \frac{\overrightarrow{d}_yS_y}{\overrightarrow{d}_x} $ | the x intersection with the lower pixel boundary |
+| $\displaystyle w = 1-x_1$ | the width of the triangle intersection |
 | $\displaystyle h = \tan(\alpha) \cdot w$ | the height of the triangle intersection |
 | $\displaystyle A = \frac{1}{2}wh $ | the area of the coverage |
+
+Alternatively the area can also be calculated by integrating the linear function of the edge:
+| Example 1 | Example 2 |
+| --- | --- |
+| ![image2](https://user-images.githubusercontent.com/114243111/209447943-a4b8d831-6f06-4795-a9c5-82339882b90c.svg) | ![image3](https://user-images.githubusercontent.com/114243111/209447948-425f388c-f4a7-479e-ad26-4b98f316197d.svg) |
+
+The math being
+| symbol | explanation |
+| --- | --- |
+| $\displaystyle e(x) = mx+n $ | the linear function of the edge with |
+| $\displaystyle m = \frac{-\overrightarrow{d}_x}{\overrightarrow{d}_y}$ | the slope of the edge |
+| $\displaystyle n = S_y - m \cdot S_x$ | the elevation of the edge |
+| $\displaystyle E(x) = \frac{1}{2} m x^2 + n x + C$ | the antiderivative of the edge |
+| $\displaystyle A(a,b) = E(b) - E(a)$ | the area under the edge between $a$ and $b$ |
+| $\displaystyle = \frac{m}{2} (b^2 - a^2) + n(b-a)$ | the outwritten form of $A$ |
+
+By doing some thinking one finds that it is sufficient to evaluate the area for distances $d \in [0, \sqrt{2} / 2]$ and angles $\alpha \in [0°, 45°]$ as the other values are symmetrical cases or require an addition of $1/2$ (if $d$ is negative). In the case of the quadratic pixel this means that $a = \max (x_1, 0)$ and $b = 1$. The plot of $A$ for $d$ and $\alpha$ in the specified range can be stored in a 2D LUT and accessed as a texture during fragment processing.
+
+| 2D LUT | 3D Plot |
+| --- | --- |
+|
+
