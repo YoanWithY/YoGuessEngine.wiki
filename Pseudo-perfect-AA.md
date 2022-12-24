@@ -27,7 +27,7 @@ Alternatively the area can also be calculated by integrating the linear function
 | --- | --- |
 | ![image2](https://user-images.githubusercontent.com/114243111/209447943-a4b8d831-6f06-4795-a9c5-82339882b90c.svg) | ![image3](https://user-images.githubusercontent.com/114243111/209447948-425f388c-f4a7-479e-ad26-4b98f316197d.svg) |
 
-The math being
+The math being:
 | symbol | explanation |
 | --- | --- |
 | $\displaystyle e(x) = mx+n $ | the linear function of the edge with |
@@ -42,4 +42,6 @@ By doing some thinking one finds that it is sufficient to evaluate the area for 
 | 2D LUT | 3D Plot |
 | --- | --- |
 | ![out](https://user-images.githubusercontent.com/114243111/209452099-327d584a-87d9-4a9e-b137-0dbc5e26fe6c.png) |<img src="https://user-images.githubusercontent.com/114243111/209452647-96bdbca0-797b-4f0e-a215-4bec8a3bb7c1.png" width="256"> |
+
+Here $x \mapsto d \in [0, \sqrt(2)/2]$ and $y \mapsto \alpha \in [0, \pi/4]$, where $+x$ is right and $+y$ is up.
 
