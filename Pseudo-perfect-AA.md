@@ -3,5 +3,5 @@ For perfect AA one must calculate the shape's coverage of the pixel. To keep thi
 | Basic | Extended |
 | --- | --- |
 | ![image0](https://user-images.githubusercontent.com/114243111/209438152-cf80eb09-d720-4e9c-91d4-3ee8b72cc92d.svg) | ![image1](https://user-images.githubusercontent.com/114243111/209438161-49e29548-8798-4b25-ac58-ae01d4e31d67.svg) |
-
-
+The Extend version is constructed by using the following properties:
+> $P = (0.5, 0.5)$ the pixel center
