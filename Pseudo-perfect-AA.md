@@ -11,7 +11,7 @@ The Extend version is constructed by using the following properties:
 | $\displaystyle d = \mathrm{SDF}(P)$ | the signed distance to the edge |
 | $\displaystyle \alpha \in [0°, 90°]$ | the angle of the edge to to x-axis in CCW |
 | $\displaystyle \alpha' = \alpha$ | helps the construction of $\overrightarrow{d}$ |
-| $\displaystyle \overrightarrow{d} = (d \cdot \sin(\alpha), -d \cdot \cos(\alpha)$ | the vector pointing from $P$ to the edge |
+| $\displaystyle \overrightarrow{d} = (d \cdot \sin(\alpha), -d \cdot \cos(\alpha))$ | the vector pointing from $P$ to the edge |
 | $\displaystyle S = P + \overrightarrow{d}$ | a (actually the closest) point on the edge |
 | $\displaystyle \overrightarrow{u} = (-\overrightarrow{d}_y, \overrightarrow{d}_x)$ | the directional part of the edge|
 | $\displaystyle X(x) = x \cdot (1, 0)$ | the x-axis |
