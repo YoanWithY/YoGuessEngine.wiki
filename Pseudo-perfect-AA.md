@@ -37,9 +37,9 @@ The math being
 | $\displaystyle A(a,b) = E(b) - E(a)$ | the area under the edge between $a$ and $b$ |
 | $\displaystyle = \frac{m}{2} (b^2 - a^2) + n(b-a)$ | the outwritten form of $A$ |
 
-By doing some thinking one finds that it is sufficient to evaluate the area for distances $d \in [0, \sqrt{2} / 2]$ and angles $\alpha \in [0°, 45°]$ as the other values are symmetrical cases or require an addition of $1/2$ (if $d$ is negative). In the case of the quadratic pixel this means that $a = \max (x_1, 0)$ and $b = 1$. The plot of $A$ for $d$ and $\alpha$ in the specified range can be stored in a 2D LUT and accessed as a texture during fragment processing.
+By doing some thinking one finds that it is sufficient to evaluate the area for distances $d \in [0, \sqrt{2} / 2]$ and angles $\alpha \in [0°, 45°]$ as the other values are symmetrical cases or require an addition of $1/2$ (if $d$ is negative). In the case of the quadratic pixel this means that $a = \mathrm{clamp}(x_1, 0 ,1)$ and $b = 1$. The plot of $A$ for $d$ and $\alpha$ in the specified range can be stored in a 2D LUT and accessed as a texture during fragment processing.
 
 | 2D LUT | 3D Plot |
 | --- | --- |
-|
+| ![out](https://user-images.githubusercontent.com/114243111/209452099-327d584a-87d9-4a9e-b137-0dbc5e26fe6c.png) |<img src="https://user-images.githubusercontent.com/114243111/209452647-96bdbca0-797b-4f0e-a215-4bec8a3bb7c1.png" width="256"> |
 
