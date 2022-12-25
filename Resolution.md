@@ -1,0 +1,1 @@
+Note that as we are now working with a value discreate LUT we musst consider our target resolution in order to build the LUT appropriately. 
