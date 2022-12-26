@@ -48,9 +48,10 @@ Here $x \rightarrow d \in [0, \sqrt2 /2]$ and $y \rightarrow\alpha \in [0, \pi/4
 $$c : [0, \sqrt{2} / 2] \times [0, \pi /4] \rightarrow [0,1/2], (d,\alpha) \mapsto A(\mathrm{clamp}(x_1(d,\alpha), 0,1), 1)$$
 
 # Resolution
-As we are now working with a value discrete LUT we must consider the target resolution in order to build the LUT appropriately. Assuming SDR display panels we will most likely work with 8bpc. As we currently approximate a pixel to be a single homogenous quad the coverage factor is equal for all of the RGBA color components, so 8 bit resolution for the LUT data is sufficient for accurate results in this manner. The second consideration is the resolution of the arguments. There should be enough resolution so that any 8bit value is addressed accordingly. For $\alpha = 0$ the covarage function $c$ simplifies to "$\max(1/2 - d)$". As $d \in [0,\sqrt 2 / 2]$ the we want to map the width in such a way that $[0,1/2] \mapsto [0, 255]$ which yields;
-$$\frac{1/2}{2\sqrt 2} = \frac{255}{x} \rightarrow x = 255 \sqrt 2 = 362$$
-As the angle is a continues in a way that its influence is not easily predictable I chose 128 as sufficient, as it adds up to 256 when the symmetric cases are counted.
-| 2D LUT | 3D Plot |
-| --- | --- |
-| ![out](https://user-images.githubusercontent.com/114243111/209466735-fddcf577-3800-4f09-9576-44b5d65be9cd.png) | <img src="https://user-images.githubusercontent.com/114243111/209466921-c1f5350e-b005-4167-a618-5b274b960b8a.png" width="362"> |
+As we are now working with a value discrete LUT we must consider the target resolution in order to build the LUT appropriately. Assuming SDR display panels we will most likely work with 8bpc. As we currently approximate a pixel to be a single homogenous quad the coverage factor is equal for all of the RGBA color components, so 8 bit resolution for the LUT data is sufficient for accurate results in this manner. The second consideration is the resolution of the arguments. There should be enough resolution so that any 8bit value is addressed accordingly. For $\alpha = 0$ the covarage function $c$ simplifies to $\max(1/2 - d, 0)$. As $d \in [0,\sqrt 2 / 2]$ the we want to map the width $w$ in such a way that $[0,1/2] \mapsto [0, 255]$ which yields;
+$$\frac{1/2}{2\sqrt 2} = \frac{255}{w} \rightarrow w = 255 \sqrt 2 = 362$$
+As the angle is a continues in a way that its influence is not easily predictable I chose 128 as sufficient for the height, as it adds up to 256 when the symmetric cases are counted.
+| 2D LUT | 3D Plot | 3D Plot 16 Bit |
+| --- | --- | --- |
+| ![out](https://user-images.githubusercontent.com/114243111/209466735-fddcf577-3800-4f09-9576-44b5d65be9cd.png) | <img src="https://user-images.githubusercontent.com/114243111/209466921-c1f5350e-b005-4167-a618-5b274b960b8a.png" width="362"> | <img src="https://user-images.githubusercontent.com/114243111/209543269-79129406-a160-428d-88b3-5f9bfc9b317e.png" width="362"> |
+
