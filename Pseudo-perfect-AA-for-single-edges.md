@@ -55,3 +55,120 @@ As the angle is a continues in a way that its influence is not easily predictabl
 | --- | --- | --- |
 | ![out](https://user-images.githubusercontent.com/114243111/209466735-fddcf577-3800-4f09-9576-44b5d65be9cd.png) | <img src="https://user-images.githubusercontent.com/114243111/209466921-c1f5350e-b005-4167-a618-5b274b960b8a.png" width="362"> | <img src="https://user-images.githubusercontent.com/114243111/209543269-79129406-a160-428d-88b3-5f9bfc9b317e.png" width="362"> |
 
+# Implementation
+Till now we assumed to be able to have accurate access to the $\mathrm{SDF}$ and angle of the edge to the x-axis. Now I want to show how this can effectively and efficiently be realized using the the OpenGL rendering pipeline and mechanics.
+
+## The LUT
+This is probably the simplest part to implement as it only involves translating the mathematical function to code of some type.
+
+<details><summary>Example implementation in C</summary>
+<p>
+
+```c
+static GLuint genAALUT()
+{
+    GLuint texture;
+    glGenTextures(1, &texture);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_R, GL_MIRRORED_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+
+    unsigned int width = 362, height = 128;
+    double d = 0, m = 0, n = 0, sina, cosa;
+    double a = 0, a1, A;
+    double dx = 0, x1;
+    double dy = 0;
+    double Sx = 0;
+    double Sy = 0;
+    unsigned char data[128][362];
+
+    for (int y = 0; y < height; y++)
+    {
+        for (int x = 0; x < width; x++)
+        {
+            d = x / (double)(width - 1) * sqrt(2.0) / 2.0;
+            a = y / (double)(height - 1) * PI / 4.0;
+
+            if (d > 0)
+            {
+                if (a > 0)
+                {
+                    sina = sin(a);
+                    cosa = cos(a);
+                    dx = d * sina;
+                    dy = -d * cosa;
+                    Sx = 0.5 + dx;
+                    Sy = 0.5 + dy;
+                    m = sina / cosa;
+                    n = Sy - m * Sx;
+
+                    x1 = Sx + dy * Sy / dx;
+
+                    a1 = max(min(x1, 1), 0);
+                    A = m / 2 * (1 - a1 * a1) + n * (1 - a1);
+                }
+                else
+                {
+                    A = max(-d + 0.5, 0);
+                }
+            }
+            else
+            {
+                A = 0.5;
+            }
+            double As = min(A, 0.5) * 2;
+            data[y][x] = (unsigned char)(As * 255);
+        }
+    }
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_R8, width, height, 0, GL_RED, GL_UNSIGNED_BYTE, data);
+    return texture;
+}
+```
+
+</p>
+</details>
+
+Note that you will most likely want to use the full range of the 8 bpp wich means you will get normalized results $\in [0, 1]$ in GLSL. Also the detection of the symmetric cases must be delt with in some way.
+
+<details><summary>Example GLSL fragment shader implementation</summary>
+
+```GLSL
+in float distance;
+in float angle;
+
+layout(binding = 0) uniform sampler2D LUT;
+
+float coverage(){
+	if(distance >= 0){
+		return clamp(texture(LUT, vec2(distance, angle)).x / 2, 0, 1);
+	}
+
+	return clamp(1 - texture(LUT, vec2(-distance, angle)).x / 2, 0, 1);
+	
+}
+```
+Note that the return of the texture value is divides by 2 and also that `angle` and `distance` here are already normalized (remapped to [0, 1]).
+</details>
+
+## The Edge $\mathrm{SDF}$
+### The standard way
+Consider a straight line going through the not equal points $A$ and $B$ with unit normal $\hat{n}$. The distance to a pixel center (point) $P$ in 2D space can be calculated by:
+```math
+\mathrm{SDF}(P) = \overrightarrow{AP} \cdot \hat{n}$$
+```
+where
+```math
+\hat{n} = \begin{pmatrix} A_x - B_x \\ B_y - A_y \end{pmatrix}
+```
+wich is indeed not very computationally intensive as $\hat{n}$ is constant for an edge and thus can theoretically calculated once and kept as a constant vertex attribute. The problem with this is that once the shape is rotated the normal is not current and must be updated every time a rotation accrues. That is why we will use a different method instead. We will calculate the distance by using interpolation.
+
+### The interpolation way
+Consider the line between $A$ and $B$ again. If we want to build a $SDF$ for a certain limited range, we can draw a rectangle representing the stroke of the line there the two point on the positiv distance side hold a vertex attribute with their (positive) distance to the edge and the other both holding the negativ distance. This yields a linear gradient describing the Euclidian distance to the edge. This can than be rendered using 2 triangles.
+
+This method has the advantage that it is independent of the normal of the edge which means that this construction can be translated and rotated without any further adjustments. When it comes to scaling the stored distance must be multiplied with the scaling factor wich leads to an expansion or reduction of the original range wich may lead to problems. If the scaling factor is grater than 1 it leads to larger triangles than necessary wich leads to unnecessary fragment processing. If the scaling factor is smaller than 1 the range might shrink below the required range making it not possible to fulfil the mathematical model. To address this one can either accept potentially wasted fill rate and allow upscaling while having a construction which is larger than the minimum requirements to also allow downscaling or catch scaling and rebuild the VAO. Wich method is preferable depends on the size of the VAO, the probability for scaling events and the requirement for maximum performance optimization.
+
+# Advantages and Limitations
+There are some hard limitations with this method. First of all, the precision of the method is dependent to the precision of the the LUT. This is rather obvious but something to keep in mind.
