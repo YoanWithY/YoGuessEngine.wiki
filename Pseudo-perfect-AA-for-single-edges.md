@@ -48,7 +48,7 @@ Here $x \rightarrow d \in [0, \sqrt2 /2]$ and $y \rightarrow\alpha \in [0, \pi/4
 $$c : [0, \sqrt{2} / 2] \times [0, \pi /4] \rightarrow [0,1/2], (d,\alpha) \mapsto A(\mathrm{clamp}(x_1(d,\alpha), 0,1), 1)$$
 
 # Resolution
-As we are now working with a value discrete LUT we must consider the target resolution in order to build the LUT appropriately. Assuming SDR display panels we will most likely work with 8bpc. As we currently approximate a pixel to be a single homogenous quad the coverage factor is equal for all of the RGBA color components, so 8 bit resolution for the LUT data is sufficient for accurate results in this manner. The second consideration is the resolution of the arguments. There should be enough resolution so that any 8bit value is addressed accordingly. For $\alpha = 0$ the covarage function $c$ simplifies to $\max(1/2 - d, 0)$. As $d \in [0,\sqrt 2 / 2]$ the we want to map the width $w$ in such a way that $[0,1/2] \mapsto [0, 255]$ which yields;
+As we are now working with a value discrete LUT we must consider the target resolution in order to build the LUT appropriately. Assuming SDR display panels we will most likely work with 8 bpc. As we currently approximate a pixel to be a single homogenous quad the coverage factor only needs to influece the alpha as it influences all other color components equally. Accordingly 8 bit resolution for the LUT data is sufficient for accurate results in this manner. The second consideration is the resolution of the arguments. There should be enough resolution so that any 8 bit value is addressed accordingly. For $\alpha = 0$ the covarage function $c$ simplifies to $\max(1/2 - d, 0)$. As $d \in [0,\sqrt 2 / 2]$ the we want to map the width $w$ in such a way that $[0,1/2] \mapsto [0, 255]$ which yields;
 $$\frac{1/2}{2\sqrt 2} = \frac{255}{w} \rightarrow w = 255 \sqrt 2 = 362$$
 As the angle is a continues in a way that its influence is not easily predictable I chose 128 as sufficient for the height, as it adds up to 256 when the symmetric cases are counted.
 | 2D LUT | 3D Plot | 3D Plot 16 Bit |
@@ -131,7 +131,7 @@ static GLuint genAALUT()
 </p>
 </details>
 
-Note that you will most likely want to use the full range of the 8 bpp wich means you will get normalized results $\in [0, 1]$ in GLSL. Also the detection of the symmetric cases must be delt with in some way.
+Note that you will most likely want to use the full range of the 8 bpp which means you will get normalized results $\in [0, 1]$ in GLSL. Also the detection of the symmetric cases must be delt with in some way.
 
 <details><summary>Example GLSL fragment shader implementation</summary>
 
@@ -153,22 +153,22 @@ float coverage(){
 Note that the return of the texture value is divides by 2 and also that `angle` and `distance` here are already normalized (remapped to [0, 1]).
 </details>
 
-## The Edge $\mathrm{SDF}$
+## The Edge SDF
 ### The standard way
 Consider a straight line going through the not equal points $A$ and $B$ with unit normal $\hat{n}$. The distance to a pixel center (point) $P$ in 2D space can be calculated by:
 ```math
 \mathrm{SDF}(P) = \overrightarrow{AP} \cdot \hat{n}$$
 ```
-where
+were
 ```math
-\hat{n} = \begin{pmatrix} A_x - B_x \\ B_y - A_y \end{pmatrix}
+\hat{n} = \mathrm{normalize} \left ( \begin{pmatrix} A_x - B_x \\ B_y - A_y \end{pmatrix} \right )
 ```
-wich is indeed not very computationally intensive as $\hat{n}$ is constant for an edge and thus can theoretically calculated once and kept as a constant vertex attribute. The problem with this is that once the shape is rotated the normal is not current and must be updated every time a rotation accrues. That is why we will use a different method instead. We will calculate the distance by using interpolation.
+which is indeed not very computationally intensive as $\hat{n}$ is constant for an edge and thus can theoretically be calculated once and kept as a constant vertex attribute. The problem with this is that once the shape is rotated the normal is not current anymore and must be updated every time a rotation accrues. That is why we will use a different method instead. We will calculate the distance by using interpolation.
 
 ### The interpolation way
-Consider the line between $A$ and $B$ again. If we want to build a $SDF$ for a certain limited range, we can draw a rectangle representing the stroke of the line there the two point on the positiv distance side hold a vertex attribute with their (positive) distance to the edge and the other both holding the negativ distance. This yields a linear gradient describing the Euclidian distance to the edge. This can than be rendered using 2 triangles.
+Consider the line through $A$ and $B$ again. If we want to build a $SDF$ for a certain limited range, we can draw a rectangle representing the stroke of the line there the two point on the positiv distance side hold a vertex attribute with their (positive) distance to the edge and the other both holding the negativ distance. This yields a linear gradient describing the Euclidian distance to the edge. This can than be rendered using 2 triangles.
 
-This method has the advantage that it is independent of the normal of the edge which means that this construction can be translated and rotated without any further adjustments. When it comes to scaling the stored distance must be multiplied with the scaling factor wich leads to an expansion or reduction of the original range wich may lead to problems. If the scaling factor is grater than 1 it leads to larger triangles than necessary wich leads to unnecessary fragment processing. If the scaling factor is smaller than 1 the range might shrink below the required range making it not possible to fulfil the mathematical model. To address this one can either accept potentially wasted fill rate and allow upscaling while having a construction which is larger than the minimum requirements to also allow downscaling or catch scaling and rebuild the VAO. Wich method is preferable depends on the size of the VAO, the probability for scaling events and the requirement for maximum performance optimization.
+This method has the advantage that it is independent of the normal of the edge which means that this construction can be translated and rotated without any further adjustments. When it comes to scaling the stored distance must be multiplied with the scaling factor which leads to an expansion or reduction of the original range which may lead to problems. If the scaling factor is grater than 1 it leads to larger triangles than necessary which leads to unnecessary fragment processing. If the scaling factor is smaller than 1 the range might shrink below the required range making it not possible to fulfil the mathematical model. To address this, one can either accept potentially wasted fill rate and allow upscaling while having a construction which is larger than the minimum requirements to also allow downscaling or catch scaling and rebuild the VAO. Which method is preferable depends on the size of the VAO, the probability for scaling events and the requirement for maximum performance optimization.
 
 # Advantages and Limitations
 There are some hard limitations with this method. First of all, the precision of the method is dependent to the precision of the the LUT. This is rather obvious but something to keep in mind.
